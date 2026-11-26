@@ -1,6 +1,8 @@
 // ignore_for_file: constant_identifier_names
 
 abstract final class SettingBoxKey {
+  static const ohosImmersiveMaterial = 'ohosImmersiveMaterial';
+  static const ohosSmartGrip = 'ohosSmartGrip';
   static const String btmProgressBehavior = 'btmProgressBehavior',
       defaultVideoQa = 'defaultVideoQa',
       defaultVideoQaCellular = 'defaultVideoQaCellular',

@@ -68,6 +68,22 @@ List<SettingsModel> get styleSettings => [
     ),
   ],
   if (Platform.isLinux) _useSSDModel(),
+  if (Platform.isOhos) ...[
+    const SwitchModel(
+      title: '沉浸光感',
+      subtitle: '为首页底部导航启用系统材质效果，强度跟随系统设置',
+      leading: Icon(Icons.blur_on),
+      setKey: SettingBoxKey.ohosImmersiveMaterial,
+      defaultVal: true,
+    ),
+    const SwitchModel(
+      title: '智感握姿',
+      subtitle: '首页底部导航随左右手操作调整位置，需要设备支持并开启系统智感握姿',
+      leading: Icon(Icons.pan_tool_outlined),
+      setKey: SettingBoxKey.ohosSmartGrip,
+      defaultVal: true,
+    ),
+  ],
   SwitchModel(
     title: '横屏适配',
     subtitle: '启用横屏布局与逻辑，平板、折叠屏等可开启；建议全屏方向设为【不改变当前方向】',

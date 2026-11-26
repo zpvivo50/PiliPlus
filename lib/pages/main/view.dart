@@ -5,7 +5,9 @@ import 'package:PiliPlus/common/widgets/floating_navigation_bar.dart';
 import 'package:PiliPlus/common/widgets/flutter/pop_scope.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/main_layout.dart';
+import 'package:PiliPlus/common/widgets/ohos_navigation_bar.dart';
 import 'package:PiliPlus/common/widgets/route_aware_mixin.dart';
+import 'package:PiliPlus/models/common/dynamic/dynamic_badge_mode.dart';
 import 'package:PiliPlus/models/common/nav_bar_config.dart';
 import 'package:PiliPlus/pages/home/view.dart';
 import 'package:PiliPlus/pages/main/controller.dart';
@@ -35,6 +37,7 @@ class _MainAppState extends PopScopeState<MainApp>
   late EdgeInsets _padding;
   late ColorScheme _colorScheme;
   Brightness? _brightness;
+  bool _navigationActive = true;
 
   @override
   bool get initCanPop => false;
@@ -78,6 +81,7 @@ class _MainAppState extends PopScopeState<MainApp>
 
   @override
   void didPopNext() {
+    if (mounted) setState(() => _navigationActive = true);
     addObserverMobile(this);
     _mainController
       ..checkUnreadDynamic()
@@ -88,6 +92,7 @@ class _MainAppState extends PopScopeState<MainApp>
 
   @override
   void didPushNext() {
+    if (mounted) setState(() => _navigationActive = false);
     removeObserverMobile(this);
     super.didPushNext();
   }
@@ -206,6 +211,25 @@ class _MainAppState extends PopScopeState<MainApp>
         );
       }
 
+      if (Platform.isOhos) {
+        final fallback = bottomNav;
+        bottomNav = Obx(() {
+          final count = _mainController.dynCount.value;
+          return OhosNavigationBar(
+            destinations: _mainController.navigationBars,
+            selectedIndex: _mainController.selectedIndex.value,
+            onSelected: _mainController.setIndex,
+            active: _navigationActive,
+            dynamicBadge: count <= 0
+                ? ''
+                : _mainController.dynamicBadgeMode == DynamicBadgeMode.number
+                ? (count > 99 ? ' 99+' : ' $count')
+                : ' ·',
+            fallback: fallback,
+          );
+        });
+      }
+
       if (_mainController.hideBottomBar) {
         if (_mainController.barOffset case final barOffset?) {
           return Obx(
@@ -289,6 +313,7 @@ class _MainAppState extends PopScopeState<MainApp>
       }
       return Obx(
         () => NavigationRail(
+          scrollable: true,
           groupAlignment: 0.5,
           labelType: _mainController.hideSideBarLabel ? .none : .selected,
           leading: userAndSearchVertical(),

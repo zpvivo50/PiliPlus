@@ -49,6 +49,12 @@ import 'package:hive_ce/hive.dart';
 import 'package:material_ui/material_ui.dart';
 
 abstract final class Pref {
+  static bool get ohosImmersiveMaterial =>
+      _setting.get(SettingBoxKey.ohosImmersiveMaterial, defaultValue: true);
+
+  static bool get ohosSmartGrip =>
+      _setting.get(SettingBoxKey.ohosSmartGrip, defaultValue: true);
+
   static final Box _setting = GStorage.setting;
   static final Box _video = GStorage.video;
   static final Box _localCache = GStorage.localCache;

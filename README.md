@@ -34,6 +34,7 @@
 - [x] Pad
 - [x] Windows
 - [x] Linux
+- [x] [HarmonyOS（构建与功能说明）](HARMONYOS.md)
 
 [![Packaging status](https://repology.org/badge/vertical-allrepos/piliplus.svg)](https://repology.org/project/piliplus/versions)
 
