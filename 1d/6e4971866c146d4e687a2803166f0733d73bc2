@@ -1,0 +1,28 @@
+HARMONYOS.md
+  h_de7783387f53e1 11,15,58-59,61-62,69,72
+lib/common/widgets/ohos_holding_hand_builder.dart
+  h_de7783387f53e1 1-143
+lib/models/common/dynamic/up_panel_position.dart
+  h_de7783387f53e1 14-19
+lib/pages/dynamics/view.dart
+  h_de7783387f53e1 1-3,12,32-33,60-62,64,125-141,143-148,156,163-169,171,175,178-179,221-226
+lib/pages/dynamics/widgets/up_panel_layout.dart
+  h_de7783387f53e1 1-36
+lib/pages/setting/models/style_settings.dart
+  h_de7783387f53e1 81
+lib/plugin/pl_player/widgets/ohos_grip_controls.dart
+  h_de7783387f53e1 1,5,16-18,20-22,54
+test/pages/dynamics/up_panel_handedness_test.dart
+  h_de7783387f53e1 1-245
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "5.30.1",
+  "base_commit_sha": "1d6e4971866c146d4e687a2803166f0733d73bc2",
+  "prompts": {},
+  "humans": {
+    "h_de7783387f53e1": {
+      "author": "zpvivo50 <zhangpan128@huawei.com>"
+    }
+  }
+}
