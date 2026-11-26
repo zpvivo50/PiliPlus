@@ -1605,6 +1605,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                         widget.bottomControl ??
                         BottomControl(
                           maxWidth: maxWidth,
+                          maxHeight: maxHeight,
                           isFullScreen: isFullScreen,
                           animCtr: _animationController,
                           controller: plPlayerController,

@@ -1,11 +1,17 @@
+import 'dart:io';
+
+import 'package:PiliPlus/common/widgets/custom_icon.dart';
 import 'package:PiliPlus/common/widgets/progress_bar/audio_video_progress_bar.dart';
 import 'package:PiliPlus/common/widgets/progress_bar/segment_progress_bar.dart';
 import 'package:PiliPlus/pages/video/controller.dart';
 import 'package:PiliPlus/plugin/pl_player/controller.dart';
 import 'package:PiliPlus/plugin/pl_player/view/view.dart';
+import 'package:PiliPlus/plugin/pl_player/widgets/ohos_grip_controls.dart';
 import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:PiliPlus/utils/feed_back.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
+import 'package:PiliPlus/utils/storage.dart';
+import 'package:PiliPlus/utils/storage_key.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -13,6 +19,7 @@ class BottomControl extends StatelessWidget {
   const BottomControl({
     super.key,
     required this.maxWidth,
+    required this.maxHeight,
     required this.isFullScreen,
     required this.animCtr,
     required this.controller,
@@ -21,6 +28,7 @@ class BottomControl extends StatelessWidget {
   });
 
   final double maxWidth;
+  final double maxHeight;
   final bool isFullScreen;
   final AnimationController animCtr;
   final PlPlayerController controller;
@@ -68,6 +76,51 @@ class BottomControl extends StatelessWidget {
       ..hideTaskControls();
   }
 
+  Widget _gripActions() {
+    final player = controller.ohosVideoPlayerController!;
+    const style = ButtonStyle(
+      minimumSize: WidgetStatePropertyAll(Size(44, 44)),
+      padding: WidgetStatePropertyAll(EdgeInsets.zero),
+      foregroundColor: WidgetStatePropertyAll(Colors.white),
+      iconSize: WidgetStatePropertyAll(22),
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    );
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ValueListenableBuilder(
+          valueListenable: player,
+          builder: (context, value, child) => IconButton(
+            style: style,
+            tooltip: value.isPlaying ? '暂停' : '播放',
+            onPressed: controller.onDoubleTapCenter,
+            icon: Icon(value.isPlaying ? Icons.pause : Icons.play_arrow),
+          ),
+        ),
+        Obx(() {
+          final enabled = controller.enableShowDanmaku.value;
+          return IconButton(
+            style: style,
+            tooltip: enabled ? '关闭弹幕' : '开启弹幕',
+            icon: Icon(enabled ? CustomIcons.dm_on : CustomIcons.dm_off),
+            onPressed: () {
+              controller.enableShowDanmaku.value = !enabled;
+              if (!controller.tempPlayerConf) {
+                GStorage.setting.put(SettingBoxKey.enableShowDanmaku, !enabled);
+              }
+            },
+          );
+        }),
+        IconButton(
+          style: style,
+          tooltip: isFullScreen ? '退出全屏' : '全屏',
+          onPressed: () => controller.triggerFullScreen(status: !isFullScreen),
+          icon: Icon(isFullScreen ? Icons.fullscreen_exit : Icons.fullscreen),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final colorScheme = ColorScheme.of(context);
@@ -87,6 +140,18 @@ class BottomControl extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          if (Platform.isOhos &&
+              maxWidth >= 240 &&
+              maxHeight >= 200 &&
+              controller.ohosVideoPlayerController != null)
+            Obx(
+              () => OhosGripControls(
+                visible:
+                    controller.showControls.value &&
+                    !controller.controlsLock.value,
+                child: _gripActions(),
+              ),
+            ),
           Padding(
             padding: const EdgeInsets.fromLTRB(10, 0, 10, 7),
             child: Obx(
