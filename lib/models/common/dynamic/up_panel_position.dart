@@ -11,4 +11,10 @@ enum UpPanelPosition implements EnumWithLabel {
   @override
   final String label;
   const UpPanelPosition(this.label);
+
+  UpPanelPosition onSide({required bool right}) => switch (this) {
+    top => top,
+    leftFixed || rightFixed => right ? rightFixed : leftFixed,
+    leftDrawer || rightDrawer => right ? rightDrawer : leftDrawer,
+  };
 }

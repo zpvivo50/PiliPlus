@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:PiliPlus/common/widgets/ohos_holding_hand_builder.dart';
 import 'package:PiliPlus/common/widgets/scroll_physics.dart' show tabBarView;
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/models/common/dynamic/dynamics_type.dart';
@@ -6,6 +9,7 @@ import 'package:PiliPlus/models/dynamics/up.dart';
 import 'package:PiliPlus/pages/common/common_page.dart';
 import 'package:PiliPlus/pages/dynamics/controller.dart';
 import 'package:PiliPlus/pages/dynamics/widgets/up_panel.dart';
+import 'package:PiliPlus/pages/dynamics/widgets/up_panel_layout.dart';
 import 'package:PiliPlus/pages/dynamics_create/view.dart';
 import 'package:PiliPlus/pages/dynamics_tab/view.dart';
 import 'package:PiliPlus/pages/main/controller.dart';
@@ -25,6 +29,8 @@ class _DynamicsPageState extends CommonPageState<DynamicsPage>
   final _dynamicsController = Get.putOrFind(DynamicsController.new);
   UpPanelPosition get upPanelPosition => _dynamicsController.upPanelPosition;
   late final MainController _mainController = Get.find<MainController>();
+  final _upPanelKey = GlobalKey();
+  UpPanelPosition? _openDrawerPosition;
 
   @override
   bool get wantKeepAlive => true;
@@ -51,10 +57,11 @@ class _DynamicsPageState extends CommonPageState<DynamicsPage>
         ),
       );
 
-  Widget upPanelPart(ColorScheme colorScheme) {
-    final isTop = upPanelPosition == .top;
-    final needBg = upPanelPosition.index > 2;
+  Widget upPanelPart(ColorScheme colorScheme, UpPanelPosition position) {
+    final isTop = position == .top;
+    final needBg = position.index > 2;
     return Material(
+      key: _upPanelKey,
       type: needBg ? .canvas : .transparency,
       color: needBg ? colorScheme.surface : null,
       child: SizedBox(
@@ -115,7 +122,30 @@ class _DynamicsPageState extends CommonPageState<DynamicsPage>
   @override
   Widget build(BuildContext context) {
     super.build(context);
+    if (!Platform.isOhos || upPanelPosition == UpPanelPosition.top) {
+      return _buildPage(null);
+    }
+    return Obx(
+      () => OhosHoldingHandBuilder(
+        active:
+            _mainController.navigationBars[_mainController
+                .selectedIndex
+                .value] ==
+            .dynamics,
+        retainLastHand: true,
+        builder: (context, hand) => _buildPage(hand),
+      ),
+    );
+  }
+
+  Widget _buildPage(OhosHoldingHand? hand) {
     final colorScheme = ColorScheme.of(context);
+    final position =
+        _openDrawerPosition ??
+        (hand == null
+            ? upPanelPosition
+            : upPanelPosition.onSide(right: hand == OhosHoldingHand.right));
+    final panel = upPanelPart(colorScheme, position);
 
     Widget? drawer;
     Widget? endDrawer;
@@ -123,46 +153,30 @@ class _DynamicsPageState extends CommonPageState<DynamicsPage>
     Widget? leading;
     Widget actions;
 
-    Widget child = tabBarView(
+    final content = tabBarView(
       controller: _dynamicsController.tabController,
       children: DynamicsTabType.values
           .map((e) => DynamicsTabPage(dynamicsType: e))
           .toList(),
     );
 
-    switch (upPanelPosition) {
-      case .top:
-        child = Column(
-          children: [
-            upPanelPart(colorScheme),
-            Expanded(child: child),
-          ],
-        );
-        actions = _createDynamicBtn(colorScheme);
-      case .leftFixed:
-        child = Row(
-          children: [
-            upPanelPart(colorScheme),
-            Expanded(child: child),
-          ],
-        );
-        actions = _createDynamicBtn(colorScheme);
-      case .rightFixed:
-        child = Row(
-          children: [
-            Expanded(child: child),
-            upPanelPart(colorScheme),
-          ],
-        );
-        actions = _createDynamicBtn(colorScheme);
+    final child = UpPanelLayout(
+      position: position,
+      panel: panel,
+      content: content,
+    );
+
+    switch (position) {
       case .leftDrawer:
-        drawer = upPanelPart(colorScheme);
+        drawer = panel;
         actions = _createDynamicBtn(colorScheme);
         leading = const DrawerButton();
       case .rightDrawer:
-        endDrawer = upPanelPart(colorScheme);
+        endDrawer = panel;
         leading = _createDynamicBtn(colorScheme, isRight: false);
         actions = const EndDrawerButton();
+      default:
+        actions = _createDynamicBtn(colorScheme);
     }
 
     return Scaffold(
@@ -204,6 +218,12 @@ class _DynamicsPageState extends CommonPageState<DynamicsPage>
       ),
       drawer: drawer,
       endDrawer: endDrawer,
+      onDrawerChanged: (open) => setState(() {
+        _openDrawerPosition = open ? position : null;
+      }),
+      onEndDrawerChanged: (open) => setState(() {
+        _openDrawerPosition = open ? position : null;
+      }),
       body: onBuild(child),
     );
   }

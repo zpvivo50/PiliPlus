@@ -78,7 +78,7 @@ List<SettingsModel> get styleSettings => [
     ),
     const SwitchModel(
       title: '智感握姿',
-      subtitle: '播放器快捷按钮随左右手握持移动，需要设备支持并开启系统智感握姿',
+      subtitle: '播放器快捷按钮和动态页UP主侧栏随左右手握持移动，需要设备支持并开启系统智感握姿',
       leading: Icon(Icons.pan_tool_outlined),
       setKey: SettingBoxKey.ohosSmartGrip,
       defaultVal: true,
